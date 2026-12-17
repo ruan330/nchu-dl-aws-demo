@@ -20,6 +20,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import boto3
 from botocore.config import Config
+from botocore.exceptions import ClientError
 
 REGION = "us-east-1"
 PREFIX = "nchu-dl-demo-"
@@ -37,10 +38,11 @@ else:
     mine = [b["Name"] for b in s3.list_buckets()["Buckets"] if b["Name"].startswith(PREFIX)]
     bucket = mine[0] if mine else PREFIX + secrets.token_hex(3)
 try:
+    s3.head_bucket(Bucket=bucket)
+    print(f"沿用 bucket {bucket}")
+except ClientError:
     s3.create_bucket(Bucket=bucket)
     print(f"建立 bucket {bucket}")
-except s3.exceptions.BucketAlreadyOwnedByYou:
-    print(f"沿用 bucket {bucket}")
 
 if not os.path.isdir(SRC):
     sys.exit(f"找不到 {SRC}，請先跑 bash nchu-dl-aws-demo/ec2/run.sh")
